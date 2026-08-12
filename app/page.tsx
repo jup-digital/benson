@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import { ArrowUpRight, ChevronDown, Instagram, Mail } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useEffect, useState, type CSSProperties } from "react"
 
 const dogLogo = "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Benson%20hund-QdL0XquXE6b7wrVAVMgAkrNnrx98L0.png"
 const wordmark = "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Benson%20-%20Artboard%2033-qoKxdHQDmJErq6vmVk2widHK9S305w.png"
@@ -40,6 +40,18 @@ export default function Home() {
   const [selectedDay, setSelectedDay] = useState(0)
   const [selectedTime, setSelectedTime] = useState("11:30")
   const [calendarConfirmed, setCalendarConfirmed] = useState(false)
+  const [scrollProgress, setScrollProgress] = useState(0)
+  const [heroPointer, setHeroPointer] = useState({ x: 0, y: 0 })
+
+  useEffect(() => {
+    const updateProgress = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      setScrollProgress(max > 0 ? Math.min(100, Math.round((window.scrollY / max) * 100)) : 0)
+    }
+    updateProgress()
+    window.addEventListener("scroll", updateProgress, { passive: true })
+    return () => window.removeEventListener("scroll", updateProgress)
+  }, [])
 
   useEffect(() => {
     const finePointer = window.matchMedia("(pointer: fine)")
@@ -47,6 +59,7 @@ export default function Home() {
     const moveCursor = (event: PointerEvent) => {
       document.documentElement.style.setProperty("--cursor-x", `${event.clientX}px`)
       document.documentElement.style.setProperty("--cursor-y", `${event.clientY}px`)
+      setHeroPointer({ x: (event.clientX / window.innerWidth - 0.5) * 2, y: (event.clientY / window.innerHeight - 0.5) * 2 })
       setCursorVisible(true)
     }
     const leave = () => setCursorVisible(false)
@@ -104,8 +117,8 @@ export default function Home() {
     <main className={`min-h-screen bg-background text-foreground ${cursorVisible ? "cursor-active" : ""}`}>
       <div className="cursor-dot" aria-hidden="true" />
       <div className={`brand-intro ${introVisible ? "" : "reveal"}`} aria-label="Benson Intro"><Image src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Benson%20-%20Artboard%2032-KzZeINjGpJblhUSq0qFOZzg3OPsX65.png" alt="Benson." width={800} height={208} /><button type="button" onClick={finishIntro}>Überspringen</button></div>
-      <header className={`hero-topbar ${storyReady ? "story-ready" : ""}`}><a href="#top" className="wordmark" aria-label="Benson Startseite"><Image src={wordmark} alt="Benson." width={800} height={208} className="wordmark-image" priority /></a><nav aria-label="Hauptnavigation"><a href="#leistungen">Leistungen</a><a href="#ansatz">Ansatz</a><a href="#ablauf">Ablauf</a><a href="#kontakt">Kontakt</a></nav><a href="#kontakt" className="hero-booking">Erstgespräch <ArrowUpRight className="size-4" /></a></header>
-      <section id="top" className={`editorial-hero ${storyReady ? "story-ready" : "story-playing"}`}><div className="hero-copy"><p className="hero-kicker">Ernährung · Heilpraktik · Hundegesundheit</p><h1 className="hero-title">Gönn deinem<br /><span>Hund das</span><br />Zen.</h1><p className="hero-description">Individuelle Ernährung und natürliche Heilpraktik für Hunde — persönlich, klar und alltagstauglich.</p><a href="#kontakt" className="hero-cta">Beratung anfragen <ArrowUpRight className="size-5" /></a></div><div className={`hero-portrait ${introVisible ? "" : "arrived"}`}><Image src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/ezgif.com-speed-uZLapLxvycWDG9H2yfjdX02re5Ij4v.gif" alt="Animierter Benson Hund in einer dynamischen Yoga-Pose vor einem roten Kreis" width={600} height={748} className="hero-dog yoga-flow" priority unoptimized /><p className="hero-zen-type"><span>{zenText}</span><span aria-hidden="true">|</span></p></div></section>
+      <header className={`hero-topbar fuel-nav ${storyReady ? "story-ready" : ""}`}><a href="#top" className="wordmark" aria-label="Benson Startseite"><span className="nav-index">00</span><Image src={wordmark} alt="Benson." width={800} height={208} className="wordmark-image" priority /></a><nav aria-label="Hauptnavigation"><a href="#leistungen"><span>01</span>Leistungen</a><a href="#ansatz"><span>02</span>Ansatz</a><a href="#ablauf"><span>03</span>Ablauf</a><a href="#kontakt"><span>04</span>Kontakt</a></nav><a href="#kontakt" className="hero-booking">Erstgespräch <ArrowUpRight className="size-4" /></a></header>
+      <section id="top" className={`editorial-hero fuel-hero ${storyReady ? "story-ready" : "story-playing"}`} onPointerLeave={() => setHeroPointer({ x: 0, y: 0 })} style={{ "--hero-x": `${heroPointer.x * 10}px`, "--hero-y": `${heroPointer.y * 10}px` } as CSSProperties}><div className="fuel-hero-orbit" aria-hidden="true"><span>+</span><span>+</span></div><div className="hero-copy fuel-hero-copy"><p className="hero-kicker">Benson · 2025 / Hundegesundheit</p><h1 className="hero-title fuel-title"><span>FUEL</span><span>X</span></h1><p className="hero-description">Individuelle Ernährung und natürliche Heilpraktik für Hunde — persönlich, klar und alltagstauglich.</p><a href="#kontakt" className="hero-cta">Beratung anfragen <ArrowUpRight className="size-5" /></a></div><div className={`hero-portrait fuel-portrait ${introVisible ? "" : "arrived"}`}><Image src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/ezgif.com-speed-uZLapLxvycWDG9H2yfjdX02re5Ij4v.gif" alt="Animierter Benson Hund in einer dynamischen Yoga-Pose vor einem roten Kreis" width={600} height={748} className="hero-dog yoga-flow" priority unoptimized /><div className="portrait-vignette" aria-hidden="true" /><p className="hero-zen-type"><span>{zenText}</span><span aria-hidden="true">|</span></p><aside className="profile-float"><span className="profile-label">Meet Benson</span><Image src={dogLogo} alt="Benson Hund Logo" width={180} height={140} /><strong>Finde sein Zen.</strong><small>Ernährung · Heilpraktik</small><ArrowUpRight className="size-4" /></aside></div><div className="fuel-wordmark" aria-hidden="true">BENSON<br /><i>ZEN</i></div><div className="hero-meta"><span>DE / 01</span><span>Scroll to explore ↓</span></div></section>
       <section className="intro-section"><div className="section-label">01 / VERSTEHEN</div><div><h2 className="section-title">Gesundheit beginnt<br /><em>mit Verstehen.</em></h2><div className="copy-columns"><p>Jeder Hund ist anders. Sein Körper, seine Ernährung, sein Alltag – und das, was er braucht, um sich wirklich wohlzufühlen.</p><p>Bei Benson betrachten wir Hundegesundheit deshalb nicht in Einzelteilen. Ernährung, Verdauung, Verhalten, Bewegung und körperliches Wohlbefinden hängen zusammen.</p><p>Mit individueller Ernährungsberatung und ganzheitlicher Heilpraktik gehen wir gemeinsam der Frage nach: Was braucht dein Hund wirklich?</p></div><a href="#kontakt" className="text-link">Beratung anfragen <ArrowUpRight className="size-4" /></a></div></section>
       <section className="pose-gallery" aria-label="Benson Yoga-Posen"><div className="pose-gallery-heading"><p className="section-label">02 / IM GLEICHGEWICHT</p><h2>Jede Haltung<br /><em>erzählt etwas.</em></h2></div><div className="pose-grid"><Image src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Pose_4-AaTSzW7oM05LOWaB1pUWdjIL4A0nQ7.png" alt="Benson Hund in einer seitlichen Streckung" width={2048} height={2048} /><Image src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Pose_1-TI2ZHFzhtcLnxN8ptIqGrAiSR4Xmp7.png" alt="Benson Hund in einer aufrechten Yoga-Pose" width={2048} height={2048} /><Image src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Pose_6-rm9LbOO6PQSByS9tR4ox1sHdbQJCum.png" alt="Benson Hund in einer ruhenden Yoga-Pose" width={2048} height={2048} /><Image src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Pose_5-hJBPb9o28ru8Eo3yxdXeKnv9c762wN.png" alt="Benson Hund in einer liegenden Yoga-Pose" width={2048} height={2048} /><Image src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Pose_3-3nIRwWWkhIOAr4r1mj4Nz2zDqDpwk7.png" alt="Benson Hund in einer tiefen Dehnung" width={2048} height={2048} /></div></section>
       <div className="marquee-strip" aria-hidden="true"><div>ZEN · BALANCE · VERSTEHEN · ZEN · BALANCE · VERSTEHEN ·</div></div>
@@ -121,7 +134,7 @@ export default function Home() {
       <section className="philosophy-section"><div className="philosophy-logo"><div className="hero-circle" /><Image src={dogLogo} alt="Benson Hund Logo" width={900} height={700} /></div><div><p className="section-label">11 / PHILOSOPHIE</p><h2 className="section-title">Finde sein<br /><em>Zen.</em></h2><p className="philosophy-copy">Für uns bedeutet Hundegesundheit nicht, jedem Trend hinterherzulaufen oder bei jedem kleinen Problem sofort zehn Dinge zu verändern.<br /><br />Es geht um Balance.<br /><br />Eine Ernährung, die passt.<br />Ein Körper, der bestmöglich unterstützt wird.<br />Ein Alltag, der dem Hund guttut.<br />Und Menschen, die ihren Hund verstehen.<br /><br />Benson hilft euch dabei, genau diese Balance zu finden.</p></div></section>
       <section className="faq-section"><p className="section-label">12 / FAQ</p><h2 className="section-title">Häufige <em>Fragen.</em></h2><div className="faq-list">{faqs.map(([question, answer]) => <details key={question}><summary>{question}<ChevronDown className="size-5" /></summary><p>{answer}</p></details>)}</div></section>
       <section id="kontakt" className="closing-section"><p className="section-label">13 / DER ERSTE SCHRITT</p><h2 className="closing-title">Dein Hund.<br />Seine Gesundheit.<br /><em>Sein Weg.</em></h2><p>Du möchtest die Ernährung deines Hundes optimieren, bestehende Beschwerden ganzheitlich betrachten oder einfach wissen, was du langfristig für seine Gesundheit tun kannst?<br /><br />Dann lernen wir euch kennen.</p><a href="mailto:hallo@benson.de" className="hero-cta">Erstgespräch anfragen <ArrowUpRight className="size-5" /></a></section>
-      <footer className="site-footer"><Image src={wordmark} alt="Benson." width={800} height={208} className="wordmark-image" /><p>Ernährung & Heilpraktik für Hunde<br /><em>Finde sein Zen.</em></p><div><a href="mailto:hallo@benson.de"><Mail className="size-4" /> hallo@benson.de</a><a href="https://instagram.com" aria-label="Instagram"><Instagram className="size-5" /></a></div></footer>
+      <footer className="site-footer fuel-footer"><div className="footer-topline"><span>© Benson 2025</span><span>Ernährung & Heilpraktik für Hunde</span><span>{String(scrollProgress).padStart(2, "0")} / 100</span></div><div className="footer-progress" aria-label={`Seitenfortschritt ${scrollProgress}%`}><span style={{ width: `${scrollProgress}%` }} /></div><div className="footer-main"><Image src={wordmark} alt="Benson." width={800} height={208} className="wordmark-image" /><p><em>Finde sein Zen.</em><br />Ein ruhigerer Weg zur Hundegesundheit.</p><div><a href="mailto:hallo@benson.de"><Mail className="size-4" /> hallo@benson.de</a><a href="https://instagram.com" aria-label="Instagram"><Instagram className="size-5" /></a></div></div></footer>
     </main>
   )
 }
